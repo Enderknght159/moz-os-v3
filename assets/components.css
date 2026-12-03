@@ -105,7 +105,7 @@ html[dir="ltr"] .next:hover .next__go svg{transform:translateX(4px)}
 /* ---------------- rows ---------------- */
 .rows{display:flex;flex-direction:column;gap:2px}
 .r{
-  position:relative;display:grid;align-items:center;gap:var(--s4);
+  position:relative;display:grid;align-items:center;gap:var(--s4);text-align:start;
   grid-template-columns:minmax(0,1fr) auto;
   padding:20px 18px;border-radius:var(--r-m);min-height:76px;
   transition:background-color var(--d-1) var(--e-out),transform var(--d-1) var(--e-out);

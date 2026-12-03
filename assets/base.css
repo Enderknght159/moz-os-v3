@@ -75,7 +75,7 @@ svg{display:block}
 img{max-width:100%;display:block}
 table{border-collapse:collapse;width:100%}
 
-:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .on-dark :focus-visible,.stage :focus-visible{outline-color:var(--lime)}
 ::selection{background:var(--violet);color:#fff}
 

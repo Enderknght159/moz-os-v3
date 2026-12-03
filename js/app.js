@@ -78,6 +78,7 @@ function railHTML(route) {
 
 function topbarHTML(route) {
   const s = SCREEN[route.name];
+  const unread = unreadNotifs();
   return `<div class="topbar__ctx">
       <span>${esc(L(ROLE[STATE.role]))}</span>
       <span class="topbar__sep"></span>
@@ -86,7 +87,7 @@ function topbarHTML(route) {
     <div class="topbar__tools">
       <span class="micro" style="margin-inline-end:8px">${dateShort(DB.today)}</span>
       <button class="chip" data-act="lang" aria-label="${T('English','العربية')}">${icon('globe')}${T('EN','AR')}</button>
-      <button class="chip" data-act="notifs" aria-haspopup="dialog" aria-label="${T('الإشعارات','Notifications')}">${icon('bell')}</button>
+      <button class="chip" data-act="notifs" aria-haspopup="dialog" style="position:relative" aria-label="${T(unread ? `الإشعارات — ${unread} غير مقروء` : 'الإشعارات', unread ? `Notifications — ${unread} unread` : 'Notifications')}">${icon('bell')}${unread ? '<span aria-hidden="true" style="position:absolute;inset-block-start:8px;inset-inline-end:8px;width:6px;height:6px;border-radius:50%;background:var(--red)"></span>' : ''}</button>
     </div>`;
 }
 
@@ -104,12 +105,13 @@ function dockHTML() {
 }
 
 function settle(route) {
+  if (typeof closeOverlay === 'function') closeOverlay();
   const app = document.getElementById('app');
   const rail = document.getElementById('rail');
   const top = document.getElementById('topbar');
   const dock = document.getElementById('dock');
   const toasts = document.getElementById('toastRoot');
-  if (toasts) toasts.innerHTML = '';
+  if (toasts) { toasts.innerHTML = ''; document.body.classList.remove('f-undo-on'); }
   document.body.classList.remove('is-bare');
   if (!route || route.name === 'login' || route.name === 'invite') {
     app.classList.add('is-bare');
@@ -282,13 +284,45 @@ function openDoors() {
   openSheet({ title: T('الأبواب الثلاثة','Three doors'), sub: T('تسعة أدوار، ونطاق واحد لكل دور.','Nine roles, one scope each.'), body });
 }
 
+function notifVisible(n) {
+  const raw = String((n && n.route) || '').split('?')[0].replace(/^\//, '').split('/')[0];
+  const name = raw === 'clients' ? 'client' : raw === '' ? 'portfolio' : raw;
+  return visibleForRole(name);
+}
+function unreadNotifs() {
+  return Store.list('notifs').filter(n => !n.readAt && notifVisible(n)).length;
+}
+
 function openNotifs() {
-  const body = `<div class="rows">${NOTIFS.map(n => `
-    <a class="r r--link" href="#${n.route}">
-      <span class="r__main"><span class="r__title">${esc(L(n.t))}</span><span class="r__meta">${esc(L(n.meta))}</span></span>
+  const list = Store.list('notifs').filter(notifVisible);
+  const body = list.length ? `<div class="rows">${list.map(n => `
+    <button type="button" class="r r--link" data-notif="${n.id}" style="width:100%;text-align:start;background:none;border:0;font:inherit;color:inherit">
+      <span class="r__main"><span class="r__title" style="${n.readAt ? 'color:var(--ink-soft)' : ''}">${esc(L(n.t))}</span><span class="r__meta">${esc(L(n.meta))}${n.readAt ? ` · ${T('مقروء','read')}` : ''}</span></span>
       <span class="r__side"><span class="r__arrow">${icon('arrow')}</span></span>
-    </a>`).join('')}</div>`;
-  openSheet({ title: T('الإشعارات','Notifications'), sub: T('ثلاثة فقط. ما لا يحتاج قرارًا لا يصل.','Only three. What needs no decision never arrives.'), body });
+    </button>`).join('')}</div>` : `<p class="small muted">${T('لا إشعارات.','No notifications.')}</p>`;
+  openSheet({
+    title: T('الإشعارات','Notifications'),
+    sub: T('ما يحتاج قرارًا فقط.','Only what needs a decision.'),
+    body,
+    foot: `<button type="button" class="btn btn--ghost" data-close>${T('إغلاق','Close')}</button>
+      <button type="button" class="btn btn--plain" id="notifAll">${T('تحديد الكل كمقروء','Mark all as read')}</button>`,
+    onMount(layer, close) {
+      layer.querySelectorAll('[data-notif]').forEach(b => b.addEventListener('click', () => {
+        const n = Store.get('notifs', b.dataset.notif);
+        if (n && !n.readAt) Store.update('notifs', n.id, { readAt: new Date().toISOString() });
+        close();
+        if (n) go(n.route);
+        else render();
+      }));
+      const all = layer.querySelector('#notifAll');
+      if (all) all.addEventListener('click', () => {
+        const now = new Date().toISOString();
+        Store.list('notifs').filter(n => !n.readAt).forEach(n => Store.update('notifs', n.id, { readAt: now }));
+        close();
+        render();
+      });
+    }
+  });
 }
 
 /* ---------- review panel ---------- */
@@ -326,6 +360,17 @@ function openReview() {
       <h3 class="title" style="margin-block-end:12px">${T('الجداول','Tables')}</h3>
       <p class="small muted">${T(`${TABLES.length} جدولًا أساسيًا و${SUPPORT_TABLES.length} مساندًا.`, `${TABLES.length} core tables and ${SUPPORT_TABLES.length} support tables.`)}</p>
       <div class="row row-wrap" style="gap:6px;margin-block-start:10px">${TABLES.map(t => `<span class="pill">${t}</span>`).join('')}</div>
+    </section>
+    <section>
+      <h3 class="title" style="margin-block-end:12px">${T('المخزن','Store')}</h3>
+      <p class="small muted">${T(
+        `${Store.count('clients')} عميلًا · ${Store.count('items')} عنصرًا · ${Store.count('invoices')} فاتورة · الوضع: ${Store.blank() ? 'من الصفر' : 'تجريبي'}. كل كتابة تُحفظ في هذا المتصفح.`,
+        `${Store.count('clients')} clients · ${Store.count('items')} items · ${Store.count('invoices')} invoices · mode: ${Store.blank() ? 'blank' : 'demo'}. Every write is saved in this browser.`
+      )}</p>
+      <div class="row row-wrap" style="gap:8px;margin-block-start:10px">
+        <button class="btn btn--ghost btn--sm" data-act="store-restore">${T('استعادة البيانات التجريبية','Restore demo data')}</button>
+        <button class="btn btn--ghost btn--sm f-ghost-danger" data-act="store-blank">${T('ابدأ من الصفر','Start from zero')}</button>
+      </div>
     </section>
     <section>
       <h3 class="title" style="margin-block-end:12px">${T('سجل الجلسة','Session audit')}</h3>
@@ -600,11 +645,40 @@ ACTIONS['set-role'] = el => {
   if (location.hash === '#' + ROLE[STATE.role].first) render();
 };
 
+ACTIONS['store-blank'] = () => storeConfirm('blank');
+ACTIONS['store-restore'] = () => storeConfirm('restore');
+
+function storeConfirm(kind) {
+  if (overlayCloser) overlayCloser();
+  setTimeout(() => {
+    Form.confirm({
+      title: kind === 'blank'
+        ? T('ابدأ من الصفر','Start from zero')
+        : T('استعادة البيانات التجريبية','Restore demo data'),
+      body: kind === 'blank'
+        ? T('سيُفرَّغ كل ما أنشأته في هذا المتصفح. لا رجعة إلا باستعادة التجريبي.','Everything you created in this browser will be cleared. The only way back is restoring the demo.')
+        : T('سيُستبدل كل ما أنشأته بالبيانات التجريبية الأصلية.','Everything you created will be replaced by the original demo data.'),
+      confirmLabel: kind === 'blank'
+        ? T('افرغ المخزن','Clear the store')
+        : T('استعد التجريبي','Restore the demo'),
+      danger: true,
+      onConfirm: () => {
+        if (kind === 'blank') Store.reset(); else Store.restoreDemo();
+        go('/portfolio');
+        if (kind === 'restore') {
+          setTimeout(() => toast(T('عادت البيانات التجريبية.','Demo data is back.')), 240);
+        }
+      }
+    });
+  }, 190);
+}
+
 window.addEventListener('hashchange', render);
 window.render = render;
 window.STATE = STATE;
 window.go = go;
 window.addEventListener('DOMContentLoaded', () => {
+  Store.init();
   const p = document.createElement('div');
   p.className = 'progress';
   document.body.appendChild(p);

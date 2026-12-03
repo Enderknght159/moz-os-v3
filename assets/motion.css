@@ -97,7 +97,7 @@ html[dir="ltr"] .sheet.is-out{transform:translate(-50%,-50%) scale(.98)}
   .rail__btn{width:46px;height:46px}
   .rail__tip{display:none}
   .rail__avatar{margin:0 0 0 4px}
-  .main{padding-block-end:116px}
+  .main{padding-block-end:190px}
   .dock{inset-block-end:88px;inset-inline:12px;display:flex;justify-content:flex-end}
   .next{max-width:none;width:100%}
   .topbar{display:none}

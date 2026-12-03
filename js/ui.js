@@ -144,8 +144,16 @@ function openSheet({ title, sub, body, foot, wide, onMount, labelledBy }) {
   return { layer, close };
 }
 
-function trapFocus(container, e) {
-  if (e.key === 'Escape') { e.stopPropagation(); overlayCloser && overlayCloser(); return; }
+/* route changes must never leave a sheet floating over the next screen */
+function closeOverlay() {
+  const root = document.getElementById('overlayRoot');
+  if (!root) return;
+  root.querySelectorAll('.sheet, .scrim').forEach(el => el.remove());
+  overlayCloser = null;
+  document.body.style.overflow = '';
+}
+
+function trapFocus(container, e) {  if (e.key === 'Escape') { e.stopPropagation(); overlayCloser && overlayCloser(); return; }
   if (e.key !== 'Tab') return;
   const nodes = [...container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
     .filter(n => n.offsetParent !== null);

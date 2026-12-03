@@ -168,7 +168,18 @@ const STATUS = {
   active:{ t:S('نشط','Active'), tone:'green' },
   paused:{ t:S('موقوف','Paused'), tone:'red' },
   open:{ t:S('مفتوح','Open'), tone:'amber' },
-  resolved:{ t:S('مغلق','Resolved'), tone:'neutral' }
+  resolved:{ t:S('مغلق','Resolved'), tone:'neutral' },
+  pending:{ t:S('بانتظار القبول','Pending'), tone:'amber' },
+  invited:{ t:S('مدعو','Invited'), tone:'amber' },
+  suspended:{ t:S('موقوف','Suspended'), tone:'red' },
+  archived:{ t:S('مؤرشف','Archived'), tone:'neutral' },
+  expired:{ t:S('منتهٍ','Expired'), tone:'neutral' },
+  revoked:{ t:S('ملغى','Revoked'), tone:'red' },
+  removed:{ t:S('مُزال','Removed'), tone:'neutral' },
+  received:{ t:S('مستلم','Received'), tone:'amber' },
+  in_progress:{ t:S('قيد التنفيذ','In progress'), tone:'violet' },
+  declined:{ t:S('مرفوض','Declined'), tone:'red' },
+  canceled:{ t:S('ملغى','Canceled'), tone:'neutral' }
 };
 
 /* ---------- clients ---------- */
