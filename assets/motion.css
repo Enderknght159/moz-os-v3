@@ -1,56 +1,68 @@
 /* ============================================================
    MOZ OS v3 — motion
-   transform / opacity only · 120–240ms · one staged entrance
+   transform / opacity only · staged 3-D entrance · 120–700ms
    ============================================================ */
 
-.view{animation:viewIn var(--d-3) var(--e-out) both}
-@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view{
+  animation:viewIn 360ms var(--e-out) both;
+  transform-origin:50% 0;
+}
+@keyframes viewIn{
+  from{opacity:0;transform:translate3d(0,24px,-110px) rotateX(3.5deg) scale(.992)}
+  to{opacity:1;transform:none}
+}
 
-/* a shallow 3-D stage: elements float a little in front of the page,
-   and tilt under the pointer from --tx/--ty (deg) with --hz (px) lift */
-#main{perspective:1600px;perspective-origin:50% 34%}
+/* a shallow 3-D stage: elements float in front of the page, tilt under the
+   pointer from --tx/--ty (deg), and ride their own depth while scrolling */
+#main{perspective:1200px;perspective-origin:50% 38%}
 .view{transform-style:preserve-3d}
 [data-float]{
   translate:var(--mx,0px) calc(var(--fy,0px) + var(--my,0px)) var(--fz,0px);
-  transition:translate 170ms linear,transform 140ms var(--e-out),background-color var(--d-1) var(--e-out);
+  transition:translate 150ms linear,transform 160ms var(--e-out),background-color var(--d-1) var(--e-out);
+  backface-visibility:hidden;
 }
 /* pointer response: tilt from --tx/--ty, lift from --hz, on top of the depth */
 [data-float].is-in{transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateZ(var(--hz,0px))}
-body.is-settling [data-float]{transition:translate 620ms var(--e-out),transform 140ms var(--e-out),background-color var(--d-1) var(--e-out)}
+body.is-settling [data-float]{transition:translate 620ms var(--e-out),transform 160ms var(--e-out),background-color var(--d-1) var(--e-out)}
 
 /* entrance: each element lands from behind, tilted, on its own beat */
 .reveal{
   opacity:0;
-  translate:0 calc(var(--fy,0px) + 26px) -90px;
-  rotate:x 4deg;
+  translate:0 calc(var(--fy,0px) + 34px) -150px;
+  rotate:x 7deg;
+  scale:.985;
   transform-origin:50% 100%;
+  backface-visibility:hidden;
 }
 .reveal.is-in{
   opacity:1;
   translate:var(--mx,0px) calc(var(--fy,0px) + var(--my,0px)) var(--fz,0px);
   rotate:x 0deg;
+  scale:1;
   transition:
-    opacity 380ms var(--e-out) calc(var(--ri,0) * 55ms),
-    translate 560ms var(--e-out) calc(var(--ri,0) * 55ms),
-    rotate 620ms var(--e-out) calc(var(--ri,0) * 55ms),
-    transform 140ms var(--e-out),
+    opacity 420ms var(--e-out) calc(var(--ri,0) * 50ms),
+    translate 640ms var(--e-out) calc(var(--ri,0) * 50ms),
+    rotate 700ms var(--e-out) calc(var(--ri,0) * 50ms),
+    scale 640ms var(--e-out) calc(var(--ri,0) * 50ms),
+    transform 160ms var(--e-out),
     background-color var(--d-1) var(--e-out);
 }
 body.is-settling [data-float].is-in{
   translate:var(--mx,0px) var(--my,0px) 0;
-  transition:translate 620ms var(--e-out),opacity 380ms var(--e-out),transform 140ms var(--e-out),background-color var(--d-1) var(--e-out);
+  transition:translate 620ms var(--e-out),opacity 420ms var(--e-out),transform 160ms var(--e-out),background-color var(--d-1) var(--e-out);
 }
 
 /* exit: the whole sheet of content recedes before the next one lands */
 .is-leaving{
-  opacity:0;
-  translate:0 -10px -70px;
-  rotate:x -1.5deg;
-  animation:none;
-  transition:opacity 170ms var(--e-in),translate 190ms var(--e-in),rotate 190ms var(--e-in);
+  animation:viewOut 225ms var(--e-in) both;
+  transform-origin:50% 0;
   pointer-events:none;
 }
-.is-leaving [data-float]{transition-duration:170ms}
+@keyframes viewOut{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translate3d(0,-18px,-165px) rotateX(-5deg) scale(.988)}
+}
+.is-leaving [data-float]{transition-duration:190ms}
 
 /* staged children: the eye reads title → numbers → rows */
 .stagger>*{animation:rise var(--d-3) var(--e-out) backwards;animation-delay:calc(var(--i,0) * 45ms)}
@@ -114,7 +126,7 @@ html[dir="ltr"] .sheet.is-out{transform:translate(-50%,-50%) scale(.98)}
   }
   .view,.stagger>*,.dock{animation:none}
   .sk{animation:none}
-  .reveal{opacity:1;translate:none;rotate:none}
+  .reveal{opacity:1;translate:none;rotate:none;scale:1}
   [data-float],[data-float].is-in{translate:none;transform:none;transition:none}
   .view.is-leaving{opacity:1;translate:none;rotate:none}
   .next:hover,.tcard:hover,.post-tile:hover,.btn-arrow:hover{transform:none}
@@ -130,6 +142,6 @@ html[data-quiet="1"] *,html[data-quiet="1"] *::before,html[data-quiet="1"] *::af
 }
 html[data-quiet="1"] .view,html[data-quiet="1"] .stagger>*,html[data-quiet="1"] .dock{animation:none}
 html[data-quiet="1"] .next:hover,html[data-quiet="1"] .tcard:hover,html[data-quiet="1"] .btn-arrow:hover{transform:none}
-html[data-quiet="1"] .reveal{opacity:1;translate:none;rotate:none}
+html[data-quiet="1"] .reveal{opacity:1;translate:none;rotate:none;scale:1}
 html[data-quiet="1"] [data-float]{translate:none;transform:none;transition:none}
 html[data-quiet="1"] .view.is-leaving{opacity:1;translate:none;rotate:none}

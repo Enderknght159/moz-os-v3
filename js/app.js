@@ -139,7 +139,7 @@ function render() {
       switching = false;
       STATE.lastKey = location.hash || '/login';
       renderNow(parseRoute());
-    }, 185);
+    }, 225);
     return;
   }
   STATE.lastKey = key;
@@ -517,8 +517,8 @@ function updateFloat() {
     const c = r.top + r.height / 2;
     const p = Math.max(-1, Math.min(1, (c - vh / 2) / (vh / 2)));
     const d = Number(el.style.getPropertyValue('--d') || 0);
-    el.style.setProperty('--fy', (p * d * 7).toFixed(2) + 'px');
-    el.style.setProperty('--fz', (-(1 - Math.abs(p)) * 26).toFixed(1) + 'px');
+    el.style.setProperty('--fy', (p * d * 15).toFixed(2) + 'px');
+    el.style.setProperty('--fz', (-(1 - Math.abs(p)) * 62).toFixed(1) + 'px');
   }
 }
 /* the pointer moves the layer, a few pixels, by depth */
@@ -531,8 +531,8 @@ function onPointer(e) {
     MOTION.praf = 0;
     for (const el of MOTION.els) {
       const d = Number(el.style.getPropertyValue('--d') || 0) + 2;
-      el.style.setProperty('--mx', (nx * d * 0.3).toFixed(2) + 'px');
-      el.style.setProperty('--my', (ny * d * 0.225).toFixed(2) + 'px');
+      el.style.setProperty('--mx', (nx * d * 1.05).toFixed(2) + 'px');
+      el.style.setProperty('--my', (ny * d * 0.8).toFixed(2) + 'px');
     }
   });
 }
@@ -549,10 +549,10 @@ function onScroll() {
     }, 150);
   });
 }
-/* one element leans under the pointer: ±0.375deg and up to 1px of lift.
+/* one element leans under the pointer: ±2.2deg and up to 6px of lift.
    --tx/--ty/--hz are separate from the page parallax (--mx/--my/--fy). */
-const TILT_DEG = 0.375;
-const TILT_LIFT = 1;
+const TILT_DEG = 2.2;
+const TILT_LIFT = 6;
 function restTilt(el) {
   if (!el) return;
   el.style.setProperty('--tx', '0deg');
